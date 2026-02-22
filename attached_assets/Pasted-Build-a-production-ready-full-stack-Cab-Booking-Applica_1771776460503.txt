@@ -1,0 +1,204 @@
+Build a production-ready full-stack Cab Booking Application (Uber Clone).
+
+Tech Stack:
+Frontend: React + TypeScript + Vite
+Backend: Node.js + Express
+Database: Supabase (PostgreSQL)
+Authentication: Supabase Auth with role-based access
+Payments: Stripe
+Realtime: Supabase Realtime
+Maps: Leaflet.js with OpenStreetMap
+
+==================================================
+PART 1 — DATABASE SCHEMA (SUPABASE SQL)
+==================================================
+
+Generate complete PostgreSQL schema including:
+
+Tables:
+1. users
+   - id (uuid primary key)
+   - role (rider, driver, admin)
+   - name
+   - email
+   - phone
+   - profile_image
+   - rating (default 5.0)
+   - is_available (boolean for drivers)
+   - created_at
+
+2. rides
+   - id (uuid primary key)
+   - rider_id (foreign key users)
+   - driver_id (foreign key users nullable)
+   - pickup_location (jsonb)
+   - dropoff_location (jsonb)
+   - distance
+   - estimated_fare
+   - final_fare
+   - status (requested, accepted, ongoing, completed, cancelled)
+   - created_at
+
+3. payments
+   - id (uuid primary key)
+   - ride_id (foreign key rides)
+   - stripe_payment_id
+   - amount
+   - status
+   - created_at
+
+4. reviews
+   - id (uuid primary key)
+   - ride_id
+   - rider_id
+   - driver_id
+   - rating
+   - comment
+   - created_at
+
+Include:
+- Indexes
+- Foreign key constraints
+- Triggers to auto-update driver average rating
+
+==================================================
+PART 2 — BACKEND (NODE + EXPRESS)
+==================================================
+
+Create structured backend with:
+
+Folder Structure:
+- src/
+   - controllers/
+   - routes/
+   - middleware/
+   - services/
+   - config/
+   - utils/
+   - server.ts
+
+Features:
+- Supabase client config
+- JWT verification middleware
+- Role-based authorization
+- Input validation middleware
+- Central error handler
+
+APIs:
+
+Auth:
+POST /api/auth/register
+POST /api/auth/login
+GET /api/auth/me
+
+Rides:
+POST /api/rides/request
+PATCH /api/rides/:id/status
+GET /api/rides/history
+POST /api/rides/cancel/:id
+
+Driver:
+GET /api/drivers/available
+POST /api/drivers/accept/:rideId
+
+Payments:
+POST /api/payments/create-intent
+POST /api/payments/webhook
+
+Reviews:
+POST /api/reviews
+GET /api/drivers/:id/reviews
+
+==================================================
+PART 3 — DRIVER MATCHING ALGORITHM
+==================================================
+
+Implement driver matching logic:
+
+- Find nearest available driver
+- Calculate distance using Haversine formula
+- Sort drivers by:
+    1. Distance
+    2. Rating
+- Assign best driver
+- Update ride status
+- Update driver availability
+
+Make it modular inside services/driverMatch.ts
+
+==================================================
+PART 4 — STRIPE SECURE WEBHOOK
+==================================================
+
+- Create Stripe Payment Intent
+- Secure webhook endpoint
+- Verify Stripe signature
+- Update payment status
+- Update ride to "completed"
+- Prevent duplicate webhook execution
+
+==================================================
+PART 5 — REALTIME ARCHITECTURE
+==================================================
+
+Implement Supabase Realtime subscriptions:
+
+- Subscribe to ride status changes
+- Subscribe to driver location updates
+- Push live updates to frontend
+
+Provide architectural explanation diagram in comments.
+
+==================================================
+PART 6 — FRONTEND (REACT + TYPESCRIPT)
+==================================================
+
+Create clean modular folder structure:
+
+- src/
+   - components/
+   - pages/
+   - hooks/
+   - services/
+   - context/
+   - utils/
+   - routes/
+
+Features:
+- Auth context
+- Protected routes
+- Rider dashboard
+- Driver dashboard
+- Ride booking form
+- Map integration
+- Ride status tracker
+- Payment page
+- Ride history page
+- Review modal
+
+Use:
+- Axios for API
+- React Router
+- Tailwind CSS
+
+==================================================
+PART 7 — DEPLOYMENT GUIDE
+==================================================
+
+Provide:
+- Environment variables list
+- Supabase setup instructions
+- Stripe setup instructions
+- Backend deployment (Railway / Render)
+- Frontend deployment (Vercel)
+- Production security checklist
+
+==================================================
+
+Code must be:
+- Clean
+- Scalable
+- Modular
+- Production-ready
+- Well-commented
+- Secure
