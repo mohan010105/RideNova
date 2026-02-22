@@ -60,21 +60,23 @@ function HomeRouter() {
   return <RiderDashboard />;
 }
 
+function AuthRoute() {
+  const { user, isLoading } = useAuth();
+  if (isLoading) return null;
+  if (user) return <Redirect to="/" />;
+  return <AuthPage />;
+}
+
+function HistoryRoute() {
+  return <ProtectedRoute component={RideHistory} />;
+}
+
 function Router() {
   return (
     <Switch>
       <Route path="/" component={HomeRouter} />
-      <Route path="/auth">
-        {() => {
-          const { user, isLoading } = useAuth();
-          if (isLoading) return null;
-          if (user) return <Redirect to="/" />;
-          return <AuthPage />;
-        }}
-      </Route>
-      <Route path="/history">
-        {() => <ProtectedRoute component={RideHistory} />}
-      </Route>
+      <Route path="/auth" component={AuthRoute} />
+      <Route path="/history" component={HistoryRoute} />
       <Route component={NotFound} />
     </Switch>
   );
